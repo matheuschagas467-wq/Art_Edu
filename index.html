@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtEduca — Plataforma de Educação em Arte</title>
+<style>
+:root {
+  --ink: #0e0e12;
+  --ink2: #1c1c24;
+  --ink3: #2e2e3a;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8e8f0;
+  --muted: #7a7a96;
+  --gold: #d4a843;
+  --gold2: #e8c06a;
+  --teal: #3ecfb2;
+  --violet: #8b6fff;
+  --coral: #ff6b6b;
+  --green: #52d68a;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', 'Fira Code', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font);
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Layout ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 240px; min-width: 240px;
+  background: var(--ink2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.logo-text { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.logo-sub { font-size: 10px; color: var(--muted); margin-top: 1px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.nav-section-label {
+  padding: 14px 20px 6px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.nav-item.active { background: rgba(212,168,67,0.1); border-left-color: var(--gold); color: var(--gold2); }
+.nav-icon { font-size: 16px; width: 20px; flex-shrink: 0; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+.progress-widget { font-size: 12px; color: var(--muted); }
+.progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.progress-bar { height: 4px; background: var(--ink3); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--teal)); border-radius: 2px; transition: width 0.4s; }
+
+/* ── Main content ── */
+.main { flex: 1; overflow-y: auto; }
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── HOME ── */
+.home-hero {
+  background: linear-gradient(135deg, var(--ink2) 0%, #1a1228 100%);
+  padding: 48px 40px 40px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(212,168,67,0.12), transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px;
+  background: rgba(212,168,67,0.15);
+  border: 1px solid rgba(212,168,67,0.3);
+  border-radius: 20px;
+  font-size: 11px; color: var(--gold2);
+  margin-bottom: 16px;
+}
+.hero-title {
+  font-size: 32px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.2;
+  margin-bottom: 12px;
+}
+.hero-title span { color: var(--gold); }
+.hero-desc { font-size: 15px; color: var(--muted); max-width: 520px; line-height: 1.7; margin-bottom: 28px; }
+.hero-stats { display: flex; gap: 32px; }
+.stat { }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--gold2); }
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.modules-section { padding: 32px 40px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.section-title { font-size: 18px; font-weight: 600; }
+.section-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+.modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.module-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.module-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--gold));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.module-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.module-card:hover::before { opacity: 1; }
+.module-icon { font-size: 28px; margin-bottom: 12px; }
+.module-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.module-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.module-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.module-tag {
+  font-size: 10px; padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  color: var(--muted);
+}
+.module-arrow { color: var(--muted); font-size: 14px; transition: transform 0.2s; }
+.module-card:hover .module-arrow { transform: translateX(3px); color: var(--gold); }
+
+/* ── CONTENT PAGES ── */
+.page-header {
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--ink2);
+}
+.page-breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.page-breadcrumb span { color: var(--gold); }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+.page-desc { font-size: 14px; color: var(--muted); max-width: 580px; }
+
+.content-tabs {
+  display: flex; gap: 4px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--border);
+  background: var(--ink2);
+}
+.content-tab {
+  padding: 12px 16px;
+  font-size: 13px; cursor: pointer;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  background: transparent; border-top: none; border-left: none; border-right: none;
+  font-family: var(--font);
+}
+.content-tab:hover { color: var(--text); }
+.content-tab.active { color: var(--gold2); border-bottom-color: var(--gold); }
+
+.tab-panel { display: none; padding: 28px 40px; }
+.tab-panel.active { display: block; }
+
+/* ── Timeline ── */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 1.5px; background: linear-gradient(to bottom, var(--gold), var(--teal), transparent);
+}
+.tl-item { position: relative; margin-bottom: 28px; }
+.tl-dot {
+  position: absolute; left: -26px; top: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--ink2);
+  border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+}
+.tl-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.tl-period {
+  font-size: 11px; font-family: var(--mono);
+  color: var(--gold); font-weight: 600;
+  margin-bottom: 4px; letter-spacing: 0.05em;
+}
+.tl-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.tl-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* ── Cards ── */
+.content-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  transition: border-color 0.15s;
+}
+.content-card:hover { border-color: var(--border2); }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.card-text { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  font-size: 11px; padding: 3px 9px;
+  border-radius: 20px; font-weight: 500;
+}
+.tag-gold { background: rgba(212,168,67,0.15); color: var(--gold2); border: 1px solid rgba(212,168,67,0.25); }
+.tag-teal { background: rgba(62,207,178,0.12); color: var(--teal); border: 1px solid rgba(62,207,178,0.2); }
+.tag-violet { background: rgba(139,111,255,0.12); color: var(--violet); border: 1px solid rgba(139,111,255,0.2); }
+.tag-coral { background: rgba(255,107,107,0.12); color: var(--coral); border: 1px solid rgba(255,107,107,0.2); }
+
+/* ── QUIZ ── */
+.quiz-wrap { max-width: 620px; }
+.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.quiz-progress-track { flex: 1; height: 6px; background: var(--ink3); border-radius: 3px; margin: 0 16px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--teal)); border-radius: 3px; transition: width 0.4s; }
+.quiz-count { font-size: 12px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+.quiz-score-badge { font-size: 12px; color: var(--gold2); font-weight: 600; }
+
+.quiz-question-box {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.quiz-q-num { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 8px; }
+.quiz-q-text { font-size: 15px; font-weight: 500; line-height: 1.6; }
+
+.quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.quiz-opt {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 13.5px;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--text);
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--gold); background: rgba(212,168,67,0.08); }
+.quiz-opt.correct { background: rgba(82,214,138,0.12); border-color: var(--green); color: var(--green); }
+.quiz-opt.wrong { background: rgba(255,107,107,0.12); border-color: var(--coral); color: var(--coral); }
+.opt-letter {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+
+.quiz-feedback {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 13px; line-height: 1.6;
+  display: none; margin-bottom: 14px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { border-color: rgba(82,214,138,0.4); color: var(--green); }
+.quiz-feedback.wrong { border-color: rgba(255,107,107,0.4); color: #ff9a9a; }
+
+.btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px; font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { background: rgba(255,255,255,0.06); }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: #0e0e12; font-weight: 600; }
+.btn-gold:hover { background: var(--gold2); border-color: var(--gold2); }
+.btn-teal { background: var(--teal); border-color: var(--teal); color: #0e0e12; font-weight: 600; }
+
+/* ── MOVEMENTS MAP ── */
+.mvt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.mvt-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.mvt-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+.mvt-card.active { border-color: var(--gold); background: rgba(212,168,67,0.06); }
+.mvt-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.mvt-period { font-size: 10px; color: var(--muted); font-family: var(--mono); margin-bottom: 4px; }
+.mvt-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+.mvt-years { font-size: 11px; color: var(--muted); }
+
+.mvt-detail {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-top: 16px;
+  display: none;
+}
+.mvt-detail.show { display: block; }
+.mvt-detail-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.mvt-detail-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+
+/* ── GLOSSÁRIO ── */
+.glossary-list { max-height: 520px; overflow-y: auto; }
+.glossary-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.glossary-item:last-child { border-bottom: none; }
+.glossary-term { font-size: 14px; font-weight: 600; color: var(--gold2); margin-bottom: 4px; }
+.glossary-def { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── PHILOSOPHY ── */
+.philosopher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.phil-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.phil-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.phil-years { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 8px; }
+.phil-text { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+/* ── RESULTS ── */
+.result-screen {
+  max-width: 440px; text-align: center; padding: 40px;
+}
+.result-medal { font-size: 64px; margin-bottom: 16px; }
+.result-score { font-size: 48px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+.result-sub { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.result-msg { font-size: 15px; margin-bottom: 28px; line-height: 1.6; }
+.result-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .home-hero { padding: 28px 20px; }
+  .modules-section { padding: 24px 20px; }
+  .tab-panel { padding: 20px; }
+  .philosopher-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎨</div>
+        <div>
+          <div class="logo-text">ArtEduca</div>
+          <div class="logo-sub">Plataforma de Arte</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Início</div>
+    <div class="nav-item active" data-page="home" onclick="goPage('home',this)">
+      <span class="nav-icon">🏠</span> Início
+    </div>
+
+    <div class="nav-section-label">Conteúdos</div>
+    <div class="nav-item" data-page="brasil" onclick="goPage('brasil',this)">
+      <span class="nav-icon">🇧🇷</span> Arte no Brasil
+    </div>
+    <div class="nav-item" data-page="mundo" onclick="goPage('mundo',this)">
+      <span class="nav-icon">🌍</span> Arte no Mundo
+    </div>
+    <div class="nav-item" data-page="movimentos" onclick="goPage('movimentos',this)">
+      <span class="nav-icon">🎭</span> Movimentos
+    </div>
+    <div class="nav-item" data-page="tipos" onclick="goPage('tipos',this)">
+      <span class="nav-icon">🖼️</span> Tipos de Arte
+    </div>
+    <div class="nav-item" data-page="filosofia" onclick="goPage('filosofia',this)">
+      <span class="nav-icon">💡</span> Filosofia & Estética
+    </div>
+    <div class="nav-item" data-page="fundamentos" onclick="goPage('fundamentos',this)">
+      <span class="nav-icon">📐</span> Fundamentos
+    </div>
+    <div class="nav-item" data-page="tecnologia" onclick="goPage('tecnologia',this)">
+      <span class="nav-icon">💻</span> Arte & Tecnologia
+    </div>
+    <div class="nav-item" data-page="contemporanea" onclick="goPage('contemporanea',this)">
+      <span class="nav-icon">⚡</span> Contemporaneidade
+    </div>
+
+    <div class="nav-section-label">Praticar</div>
+    <div class="nav-item" data-page="quiz" onclick="goPage('quiz',this);startQuiz()">
+      <span class="nav-icon">❓</span> Quiz Interativo
+    </div>
+    <div class="nav-item" data-page="glossario" onclick="goPage('glossario',this)">
+      <span class="nav-icon">📚</span> Glossário
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="progress-widget">
+        <div class="progress-label">
+          <span>Progresso</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-hero">
+        <div class="hero-badge">✦ Plataforma educacional completa</div>
+        <h1 class="hero-title">Descubra a história e a<br><span>linguagem da Arte</span></h1>
+        <p class="hero-desc">Explore movimentos artísticos, analise obras, entenda a filosofia e crie com fundamentos sólidos — tudo num só lugar.</p>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">9</div><div class="stat-lbl">Módulos</div></div>
+          <div class="stat"><div class="stat-num">10+</div><div class="stat-lbl">Quiz interativo</div></div>
+          <div class="stat"><div class="stat-num">25+</div><div class="stat-lbl">Artistas</div></div>
+          <div class="stat"><div class="stat-num">∞</div><div class="stat-lbl">Aprendizado</div></div>
+        </div>
+      </div>
+
+      <div class="modules-section">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Módulos de Estudo</div>
+            <div class="section-sub">Clique para explorar cada tema</div>
+          </div>
+        </div>
+        <div class="modules-grid">
+          <div class="module-card" style="--card-accent:#d4a843" onclick="goPageByName('brasil')">
+            <div class="module-icon">🇧🇷</div>
+            <div class="module-title">Arte no Brasil</div>
+            <div class="module-desc">Do colonial ao contemporâneo — a identidade visual brasileira</div>
+            <div class="module-meta"><span class="module-tag">Linha do tempo</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#3ecfb2" onclick="goPageByName('mundo')">
+            <div class="module-icon">🌍</div>
+            <div class="module-title">Arte no Mundo</div>
+            <div class="module-desc">Da pré-história à arte digital — civilizações e grandes obras</div>
+            <div class="module-meta"><span class="module-tag">História global</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#8b6fff" onclick="goPageByName('movimentos')">
+            <div class="module-icon">🎭</div>
+            <div class="module-title">Movimentos Artísticos</div>
+            <div class="module-desc">Renascimento, Barroco, Impressionismo, Cubismo e mais</div>
+            <div class="module-meta"><span class="module-tag">12 movimentos</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#ff6b6b" onclick="goPageByName('tipos')">
+            <div class="module-icon">🖼️</div>
+            <div class="module-title">Tipos de Arte</div>
+            <div class="module-desc">Pintura, escultura, performance, arte digital e instalação</div>
+            <div class="module-meta"><span class="module-tag">Linguagens</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#52d68a" onclick="goPageByName('filosofia')">
+            <div class="module-icon">💡</div>
+            <div class="module-title">Filosofia & Estética</div>
+            <div class="module-desc">O que é arte? Beleza, sublime e os grandes filósofos</div>
+            <div class="module-meta"><span class="module-tag">Filosofia</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#d4a843" onclick="goPageByName('fundamentos')">
+            <div class="module-icon">📐</div>
+            <div class="module-title">Fundamentos Visuais</div>
+            <div class="module-desc">Cor, forma, composição e os elementos da linguagem visual</div>
+            <div class="module-meta"><span class="module-tag">Técnica</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#3ecfb2" onclick="goPageByName('tecnologia')">
+            <div class="module-icon">💻</div>
+            <div class="module-title">Arte & Tecnologia</div>
+            <div class="module-desc">Arte digital, IA generativa, NFT e novas mídias</div>
+            <div class="module-meta"><span class="module-tag">Séc. XXI</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#ff6b6b" onclick="goPageByName('contemporanea')">
+            <div class="module-icon">⚡</div>
+            <div class="module-title">Contemporaneidade</div>
+            <div class="module-desc">Arte feminista, decolonial, ambiental e o mercado global</div>
+            <div class="module-meta"><span class="module-tag">Presente</span><span class="module-arrow">→</span></div>
+          </div>
+          <div class="module-card" style="--card-accent:#8b6fff" onclick="goPageByName('quiz');startQuiz()">
+            <div class="module-icon">❓</div>
+            <div class="module-title">Quiz Interativo</div>
+            <div class="module-desc">Teste seus conhecimentos com 10 perguntas explicadas</div>
+            <div class="module-meta"><span class="module-tag">Avaliação</span><span class="module-arrow">→</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARTE NO BRASIL -->
+    <div class="page" id="page-brasil">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Arte no Brasil</span></div>
+        <h2 class="page-title">História da Arte no Brasil</h2>
+        <p class="page-desc">Do período colonial ao modernismo e à produção contemporânea — um percurso pela identidade visual brasileira.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'brasil',0)">Linha do Tempo</button>
+        <button class="content-tab" onclick="switchTab(this,'brasil',1)">Artistas</button>
+        <button class="content-tab" onclick="switchTab(this,'brasil',2)">Obras Icônicas</button>
+      </div>
+      <div class="tab-panel active" id="brasil-0">
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">Pré-colonial</div><div class="tl-title">Arte Rupestre e Arte Indígena</div><div class="tl-desc">Pinturas rupestres (Pedra Furada, Caverna do Peruaçu), cerâmica Marajoara e plumária indígena expressam cosmovisões milenares. Arte funcional, ritual e narrativa antes da colonização.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1500–1700</div><div class="tl-title">Arte Colonial Religiosa</div><div class="tl-desc">Igreja Católica financia pinturas de santos, esculturas e retábulos dourados. Igrejas barrocas surgem em Minas Gerais, Bahia e Pernambuco como centros da produção artística colonial.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1738–1814</div><div class="tl-title">Aleijadinho e o Ápice Barroco</div><div class="tl-desc">Antônio Francisco Lisboa cria os 12 Profetas de Congonhas e a Igreja de São Francisco de Assis em Ouro Preto — obras-primas do Barroco colonial e Patrimônio Mundial da UNESCO.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1816</div><div class="tl-title">Missão Artística Francesa</div><div class="tl-desc">Dom João VI traz Debret, Taunay e Grandjean de Montigny para fundar a Academia Imperial de Belas Artes. O Neoclassicismo se instala como linguagem oficial do Império.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1922</div><div class="tl-title">Semana de Arte Moderna</div><div class="tl-desc">No Teatro Municipal de São Paulo, Tarsila do Amaral, Anita Malfatti, Di Cavalcanti, Oswald e Mário de Andrade rompem com o academicismo e fundam o Modernismo brasileiro.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1928</div><div class="tl-title">Manifesto Antropófago</div><div class="tl-desc">Tarsila pinta o Abaporu e Oswald de Andrade escreve o Manifesto Antropófago — o Brasil deve "devorar" a cultura europeia para criar algo genuinamente próprio.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1959</div><div class="tl-title">Neoconcretismo</div><div class="tl-desc">Lygia Clark e Hélio Oiticica lançam o Manifesto Neoconcreto. Os "Bichos" e os "Parangolés" propõem obras que só existem com a participação ativa do corpo do espectador.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1990–hoje</div><div class="tl-title">Arte Contemporânea Brasileira</div><div class="tl-desc">Grafite (Os Gêmeos, Eduardo Kobra), videoarte, instalação e arte indígena ganham projeção internacional. A Bienal de São Paulo consolida o Brasil no circuito global de arte.</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="brasil-1">
+        <div class="content-card"><div class="card-title">Aleijadinho (1738–1814)</div><div class="card-text">Maior escultor barroco das Américas. Mesmo com doença degenerativa que comprometia seus membros, criou obras monumentais em pedra-sabão em Minas Gerais. Os 12 Profetas de Congonhas são seu legado máximo.</div><div class="card-tags"><span class="tag tag-gold">Barroco</span><span class="tag tag-teal">Escultura</span><span class="tag tag-violet">UNESCO</span></div></div>
+        <div class="content-card"><div class="card-title">Tarsila do Amaral (1886–1973)</div><div class="card-text">Ícone do Modernismo brasileiro. "Abaporu" (1928) e "Antropofagia" fundam o vocabulário visual de uma identidade nacional tropical, popular e subversiva. Estudou em Paris com Léger e Lhote.</div><div class="card-tags"><span class="tag tag-gold">Modernismo</span><span class="tag tag-coral">Pintura</span><span class="tag tag-teal">Antropofagia</span></div></div>
+        <div class="content-card"><div class="card-title">Cândido Portinari (1903–1962)</div><div class="card-text">Retratos épicos dos trabalhadores rurais e ciclos históricos monumentais (Descoberta do Brasil). Influenciado pelo muralismo mexicano, Portinari deu rosto aos invisíveis da sociedade brasileira.</div><div class="card-tags"><span class="tag tag-violet">Realismo social</span><span class="tag tag-coral">Pintura</span></div></div>
+        <div class="content-card"><div class="card-title">Lygia Clark (1920–1988)</div><div class="card-text">Pioneira da arte relacional. Seus "Bichos" (1960–64) são esculturas articuladas que só existem completamente na participação do público. Fundou o Neoconcretismo e antecipou décadas de arte participativa.</div><div class="card-tags"><span class="tag tag-teal">Neoconcretismo</span><span class="tag tag-gold">Arte participativa</span></div></div>
+        <div class="content-card"><div class="card-title">Hélio Oiticica (1937–1980)</div><div class="card-text">"Parangolés" transformam o espectador em obra — capas, tendas e estandartes para vestir e dançar. Criados junto aos sambistas da Mangueira, questionam quem tem direito ao espaço da arte.</div><div class="card-tags"><span class="tag tag-gold">Neoconcretismo</span><span class="tag tag-coral">Performance</span></div></div>
+      </div>
+      <div class="tab-panel" id="brasil-2">
+        <div class="content-card"><div class="card-title">Abaporu — Tarsila do Amaral (1928)</div><div class="card-text">Figura humana desproporcional (pé enorme, cabeça pequena) sobre planície azul com cacto e sol. "Abaporu" = "homem que come gente" em Tupi. Inspirou o Manifesto Antropófago. Hoje no MALBA, Buenos Aires.</div><div class="card-tags"><span class="tag tag-gold">Modernismo</span><span class="tag tag-teal">Óleo sobre tela · 85×73 cm</span></div></div>
+        <div class="content-card"><div class="card-title">Os Profetas de Congonhas — Aleijadinho (1800–1805)</div><div class="card-text">12 figuras em pedra-sabão no adro da Basílica do Bom Jesus de Matosinhos. Expressividade dramática e dramaturgia gestual únicas. Patrimônio Mundial da UNESCO desde 1985.</div><div class="card-tags"><span class="tag tag-violet">Barroco</span><span class="tag tag-gold">UNESCO · Congonhas, MG</span></div></div>
+        <div class="content-card"><div class="card-title">Operários — Tarsila do Amaral (1933)</div><div class="card-text">Multidão de rostos de trabalhadores industriais — diversidade étnica do Brasil urbano. Retrato coletivo do Brasil do século XX, distante da identidade rural e tropical das obras da Antropofagia.</div><div class="card-tags"><span class="tag tag-coral">Realismo social</span><span class="tag tag-teal">Pinacoteca do Estado, SP</span></div></div>
+      </div>
+    </div>
+
+    <!-- ARTE NO MUNDO -->
+    <div class="page" id="page-mundo">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Arte no Mundo</span></div>
+        <h2 class="page-title">História da Arte no Mundo</h2>
+        <p class="page-desc">Da pré-história à arte digital — as grandes obras, períodos e civilizações que definiram a cultura visual da humanidade.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'mundo',0)">Linha do Tempo</button>
+        <button class="content-tab" onclick="switchTab(this,'mundo',1)">Civilizações</button>
+        <button class="content-tab" onclick="switchTab(this,'mundo',2)">Obras Universais</button>
+      </div>
+      <div class="tab-panel active" id="mundo-0">
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">40.000 a.C.</div><div class="tl-title">Arte Rupestre</div><div class="tl-desc">Cavernas de Lascaux (França) e Altamira (Espanha): bisões, cavalos e mãos negativas. Primeiro registro intencional de expressão simbólica humana — arte como linguagem antes da escrita.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">3.000 a.C.</div><div class="tl-title">Arte Egípcia</div><div class="tl-desc">Hierarquia da figura (tamanho=importância), perspectiva conceitual, monumentalidade das pirâmides e convenções rígidas que durariam 3.000 anos. Arte a serviço da eternidade e dos faraós.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">500 a.C.</div><div class="tl-title">Grécia Clássica</div><div class="tl-desc">Cânone de beleza, proporção matemática (Policleto), perspectiva visual e naturalismo. O Partenon, o Discóbolo e a Vênus de Milo definem o classicismo que o Ocidente revisitará por séculos.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">Séc. IV–XIV</div><div class="tl-title">Arte Medieval</div><div class="tl-desc">Arte a serviço da fé cristã. Iluminuras, mosaicos bizantinos e vitrais góticos narram a Bíblia para uma população analfabeta. O corpo perde o naturalismo — a alma supera a forma.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">Séc. XV–XVI</div><div class="tl-title">Renascimento</div><div class="tl-desc">Perspectiva linear (Brunelleschi), humanismo e o artista como gênio criador. Leonardo, Michelangelo e Rafael em Florença e Roma redefinem pintura, escultura e arquitetura.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">Séc. XVII</div><div class="tl-title">Barroco</div><div class="tl-desc">Caravaggio revoluciona com chiaroscuro radical. Rembrandt captura a interioridade humana. Bernini dá movimento à pedra. Arte que persuade, emociona e serve à Igreja e à monarquia.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1874</div><div class="tl-title">Impressionismo</div><div class="tl-desc">Monet, Renoir e Degas capturam a luz instantânea ao ar livre. A pincelada visível, a cor como emoção e a dissolução da forma abrem caminho para toda a arte moderna do século XX.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">Séc. XX</div><div class="tl-title">Vanguardas Modernas</div><div class="tl-desc">Explosão criativa: Cubismo (Picasso), Expressionismo (Munch), Surrealismo (Dalí), Abstrato Expressionismo (Pollock), Pop Art (Warhol) — a arte como linguagem autônoma e experimental.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-period">1970–hoje</div><div class="tl-title">Arte Contemporânea</div><div class="tl-desc">Arte conceitual, instalação, performance, net art e IA generativa dissolvem fronteiras entre obra, artista e espectador. O processo e a ideia importam tanto quanto o resultado material.</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="mundo-1">
+        <div class="content-card"><div class="card-title">Egito e Mesopotâmia</div><div class="card-text">Arte funcional e simbólica: selos cilíndricos, zigurates, esfinges e hieróglifos. A figura humana serve a deuses e faraós — proporcionalidade hierárquica define o tamanho pela importância sagrada.</div><div class="card-tags"><span class="tag tag-gold">3000–500 a.C.</span><span class="tag tag-teal">Norte da África e Oriente</span></div></div>
+        <div class="content-card"><div class="card-title">Grécia e Roma</div><div class="card-text">A Grécia cria os cânones de beleza; Roma os espalha pelo mundo conhecido. O retrato romano individualizado, os arcos triunfais e os mosaicos constroem a base visual da civilização ocidental.</div><div class="card-tags"><span class="tag tag-violet">500 a.C.–476 d.C.</span><span class="tag tag-gold">Europa mediterrânea</span></div></div>
+        <div class="content-card"><div class="card-title">Arte Asiática</div><div class="card-text">Caligrafia chinesa, gravura japonesa ukiyo-e, miniaturas persas e arquitetura budista. Tradições visuais autônomas e sofisticadas que exerceram profunda influência no Impressionismo europeu.</div><div class="card-tags"><span class="tag tag-coral">Diversas épocas</span><span class="tag tag-teal">Ásia</span></div></div>
+        <div class="content-card"><div class="card-title">Arte Africana e Pré-Colombiana</div><div class="card-text">Máscaras Fang, bronzes de Benin, arquitetura Inca e calendários Maias revelam cosmovisões complexas. Profundamente influentes na arte moderna europeia — Picasso e o Cubismo devem muito à arte africana.</div><div class="card-tags"><span class="tag tag-gold">Diversas épocas</span><span class="tag tag-violet">África e Américas</span></div></div>
+      </div>
+      <div class="tab-panel" id="mundo-2">
+        <div class="content-card"><div class="card-title">Mona Lisa — Leonardo da Vinci (c.1503–1519)</div><div class="card-text">Sfumato, perspectiva aérea e o enigma do sorriso. Considerada a obra mais famosa do mundo. Louvre, Paris. O sorriso muda conforme o ângulo de visão — efeito direto da técnica de sfumato.</div><div class="card-tags"><span class="tag tag-gold">Renascimento</span><span class="tag tag-teal">Louvre, Paris</span></div></div>
+        <div class="content-card"><div class="card-title">A Noite Estrelada — Van Gogh (1889)</div><div class="card-text">Pinceladas em espiral, cor expressiva e céu em turbilhão pintados no asilo de Saint-Rémy. Símbolo do Pós-Impressionismo e da expressão emocional como linguagem visual autônoma.</div><div class="card-tags"><span class="tag tag-coral">Pós-Impressionismo</span><span class="tag tag-violet">MoMA, Nova York</span></div></div>
+        <div class="content-card"><div class="card-title">Guernica — Picasso (1937)</div><div class="card-text">Tela monumental (7,76m) em preto e branco sobre o bombardeio nazista de Guernica. O Cubismo como grito político — fragmentação da forma como fragmentação literal da humanidade pela guerra.</div><div class="card-tags"><span class="tag tag-violet">Cubismo</span><span class="tag tag-coral">Reina Sofía, Madri</span></div></div>
+        <div class="content-card"><div class="card-title">A Criação de Adão — Michelangelo (1511)</div><div class="card-text">Teto da Capela Sistina: o dedo de Deus quase toca o de Adão — a centelha divina como espaço vazio carregado de tensão. Fresco de 500 anos em estado notável de conservação.</div><div class="card-tags"><span class="tag tag-gold">Renascimento</span><span class="tag tag-teal">Vaticano, Roma</span></div></div>
+      </div>
+    </div>
+
+    <!-- MOVIMENTOS -->
+    <div class="page" id="page-movimentos">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Movimentos Artísticos</span></div>
+        <h2 class="page-title">Movimentos Artísticos</h2>
+        <p class="page-desc">Clique em qualquer movimento para expandir suas características, artistas e contexto histórico.</p>
+      </div>
+      <div class="tab-panel active" style="padding-top:20px">
+        <div class="mvt-grid" id="mvt-grid"></div>
+        <div class="mvt-detail" id="mvt-detail">
+          <h3 class="mvt-detail-title" id="mvt-det-title"></h3>
+          <p class="mvt-detail-desc" id="mvt-det-desc"></p>
+          <div id="mvt-det-tags"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIPOS DE ARTE -->
+    <div class="page" id="page-tipos">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Tipos de Arte</span></div>
+        <h2 class="page-title">Tipos e Formas de Arte</h2>
+        <p class="page-desc">A arte manifesta-se em infinitas linguagens — cada forma com suas técnicas, materiais e possibilidades expressivas.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'tipos',0)">Artes Visuais</button>
+        <button class="content-tab" onclick="switchTab(this,'tipos',1)">Artes do Corpo</button>
+        <button class="content-tab" onclick="switchTab(this,'tipos',2)">Arte Digital</button>
+      </div>
+      <div class="tab-panel active" id="tipos-0">
+        <div class="content-card"><div class="card-title">🖌️ Pintura</div><div class="card-text">Aplicação de pigmentos sobre suportes (tela, madeira, parede). Técnicas: óleo, aquarela, acrílico, têmpera, fresco. Do Renascimento às pinturas digitais — a linguagem visual mais tradicional e versátil.</div><div class="card-tags"><span class="tag tag-gold">Bidimensional</span><span class="tag tag-teal">Pigmento · Suporte · Técnica</span></div></div>
+        <div class="content-card"><div class="card-title">🗿 Escultura</div><div class="card-text">Arte tridimensional em pedra, madeira, metal, cerâmica ou materiais industriais. Pode ser aditiva (modelagem, assemblagem) ou subtrativa (talha, entalhe). Da Antiguidade às instalações contemporâneas.</div><div class="card-tags"><span class="tag tag-violet">Tridimensional</span><span class="tag tag-gold">Espaço · Matéria · Volume</span></div></div>
+        <div class="content-card"><div class="card-title">🖨️ Gravura</div><div class="card-text">Impressão a partir de matrizes: xilogravura (madeira), calcogravura (metal), litografia (pedra), serigrafia (tela). Permite reprodução e popularização da imagem artística — a arte para muitos.</div><div class="card-tags"><span class="tag tag-coral">Matriz · Impressão</span><span class="tag tag-teal">Reprodutibilidade</span></div></div>
+        <div class="content-card"><div class="card-title">📷 Fotografia</div><div class="card-text">Captação de luz como arte. De Daguerre (1839) ao smartphone — a fotografia questiona o real, documenta o tempo e cria poesia visual. Fotojornalismo, retrato, paisagem, fotografia conceitual.</div><div class="card-tags"><span class="tag tag-teal">Luz · Tempo · Registro</span><span class="tag tag-gold">Desde 1839</span></div></div>
+      </div>
+      <div class="tab-panel" id="tipos-1">
+        <div class="content-card"><div class="card-title">🎭 Performance</div><div class="card-text">O corpo do artista como suporte e meio da obra. Temporária e irrepetível — existe apenas no momento de sua realização. Marina Abramović, Joseph Beuys e Yoko Ono são referências fundamentais.</div><div class="card-tags"><span class="tag tag-coral">Corpo · Tempo · Espaço</span><span class="tag tag-gold">Arte Contemporânea</span></div></div>
+        <div class="content-card"><div class="card-title">💃 Dança</div><div class="card-text">Arte do movimento corporal no tempo e no espaço. Ballet clássico, dança moderna (Martha Graham), dança contemporânea e dança afro-brasileira expressam cultura, identidade e emoção.</div><div class="card-tags"><span class="tag tag-teal">Movimento · Ritmo</span><span class="tag tag-violet">Corpo · Expressão</span></div></div>
+        <div class="content-card"><div class="card-title">🏙️ Arte Urbana e Grafite</div><div class="card-text">Arte pública que emerge das ruas. Banksy, Jean-Michel Basquiat, Os Gêmeos e Eduardo Kobra levam arte para onde o museu não chega — paredes como telas, cidade como galeria.</div><div class="card-tags"><span class="tag tag-gold">Espaço urbano</span><span class="tag tag-coral">Público · Político · Popular</span></div></div>
+      </div>
+      <div class="tab-panel" id="tipos-2">
+        <div class="content-card"><div class="card-title">🖥️ Arte Digital</div><div class="card-text">Criação com ferramentas digitais — ilustração vetorial, pintura digital, design gráfico e animação. Procreate, Photoshop e Illustrator tornaram-se ateliês portáteis do século XXI.</div><div class="card-tags"><span class="tag tag-violet">Digital · Pixel · Vetor</span><span class="tag tag-gold">Séc. XXI</span></div></div>
+        <div class="content-card"><div class="card-title">📹 Videoarte</div><div class="card-text">Nam June Paik (1963) inaugura a videoarte — imagem em movimento como expressão plástica. Loops, multichannel, projeção mapeada e realidade aumentada expandem a linguagem além do frame.</div><div class="card-tags"><span class="tag tag-teal">Tempo · Imagem · Som</span><span class="tag tag-gold">Desde 1963</span></div></div>
+        <div class="content-card"><div class="card-title">🤖 Arte Generativa e IA</div><div class="card-text">Algoritmos e redes neurais como ferramentas criativas. DALL-E, Midjourney e Stable Diffusion geram imagens a partir de texto — questionando autoria, originalidade e o papel do artista.</div><div class="card-tags"><span class="tag tag-coral">Algoritmo · IA · Dados</span><span class="tag tag-violet">Arte & Tecnologia</span></div></div>
+        <div class="content-card"><div class="card-title">🌐 Instalação Imersiva</div><div class="card-text">Obra que ocupa e transforma um espaço tridimensional inteiro. TeamLab, Olafur Eliasson e James Turrell criam ambientes de luz, água, espelhos e dados onde o espectador entra na obra.</div><div class="card-tags"><span class="tag tag-teal">Imersão · Espaço · Experiência</span></div></div>
+      </div>
+    </div>
+
+    <!-- FILOSOFIA -->
+    <div class="page" id="page-filosofia">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Filosofia & Estética</span></div>
+        <h2 class="page-title">Filosofia da Arte e Estética</h2>
+        <p class="page-desc">O que torna algo arte? O que é beleza? Como a arte nos afeta? Os grandes pensadores que definiram nossa relação com o belo.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'filosofia',0)">Conceitos</button>
+        <button class="content-tab" onclick="switchTab(this,'filosofia',1)">Filósofos</button>
+        <button class="content-tab" onclick="switchTab(this,'filosofia',2)">Debates Atuais</button>
+      </div>
+      <div class="tab-panel active" id="filosofia-0">
+        <div class="content-card"><div class="card-title">O que é Arte?</div><div class="card-text">Questão sem resposta única. Teorias: arte como imitação (Platão), como expressão de emoção (Tolstói), como forma significante (Clive Bell), como jogo de linguagem (Wittgenstein), como definida pelo "mundo da arte" — o contexto institucional que legitima (Arthur Danto, 1964).</div><div class="card-tags"><span class="tag tag-gold">Definição</span><span class="tag tag-teal">Ontologia da Arte</span></div></div>
+        <div class="content-card"><div class="card-title">Estética e Experiência Estética</div><div class="card-text">Baumgarten (1750) cunha "Estética" como ciência do conhecimento sensível. Kant distingue o belo (prazer desinteressado, pretende ser universal) do agradável (prazer subjetivo, não exige acordo). A experiência estética é contemplativa — distanciada do útil e do desejável.</div><div class="card-tags"><span class="tag tag-violet">Baumgarten · Kant</span><span class="tag tag-gold">Sensação · Julgamento</span></div></div>
+        <div class="content-card"><div class="card-title">O Sublime</div><div class="card-text">Experiência diante do vasto, poderoso e aterrorizante. Kant: sublime matemático (imensidão que supera a imaginação) e dinâmico (poder que supera nossa força). A razão humana triunfa sobre o medo — sentimento ambíguo de terror e grandeza que supera o belo.</div><div class="card-tags"><span class="tag tag-coral">Kant · Burke</span><span class="tag tag-teal">Emoção · Natureza · Infinito</span></div></div>
+        <div class="content-card"><div class="card-title">Mimese e Representação</div><div class="card-text">Platão condena a arte como cópia de cópia, afastada da verdade. Aristóteles a reabilita: a mimese produz catarse e aprendizado. Baudrillard (séc. XX): a imagem substitui o real — o simulacro precede e substitui o original na cultura contemporânea.</div><div class="card-tags"><span class="tag tag-gold">Platão · Aristóteles · Baudrillard</span></div></div>
+      </div>
+      <div class="tab-panel" id="filosofia-1">
+        <div class="philosopher-grid">
+          <div class="phil-card"><div class="phil-name">Immanuel Kant</div><div class="phil-years">1724–1804</div><div class="phil-text">"Crítica da Faculdade do Juízo" (1790): o belo é subjetivo mas pretende validade universal. Arte como "finalidade sem fim" — parece ter propósito sem ter função prática. Base de toda estética moderna ocidental.</div></div>
+          <div class="phil-card"><div class="phil-name">Friedrich Hegel</div><div class="phil-years">1770–1831</div><div class="phil-text">Arte como manifestação sensível do Espírito Absoluto. Evolução: arte simbólica (Egito) → clássica (Grécia) → romântica (Cristã). Para Hegel, a arte está em declínio — substituída pela religião e pela filosofia.</div></div>
+          <div class="phil-card"><div class="phil-name">Walter Benjamin</div><div class="phil-years">1892–1940</div><div class="phil-text">"A Obra de Arte na Era de sua Reprodutibilidade Técnica" (1936): a fotografia e o cinema destroem a "aura" da obra única. Mas abrem a arte à política e à massa. Análise fundamental para NFT e arte digital.</div></div>
+          <div class="phil-card"><div class="phil-name">John Dewey</div><div class="phil-years">1859–1952</div><div class="phil-text">"Arte como Experiência" (1934): arte não é objeto num museu — é uma qualidade da experiência vivida. Crítica à separação entre arte e vida cotidiana. Base do pragmatismo estético e da educação através da arte.</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="filosofia-2">
+        <div class="content-card"><div class="card-title">Arte e Inteligência Artificial</div><div class="card-text">Se uma IA cria uma imagem, quem é o artista? O programador, o usuário do prompt, ou a máquina? Debates sobre autoria, originalidade, propriedade intelectual e o próprio conceito de criatividade estão em aberto e sem resposta consensual.</div><div class="card-tags"><span class="tag tag-violet">Autoria · Criatividade · IA</span></div></div>
+        <div class="content-card"><div class="card-title">Arte e Política</div><div class="card-text">Pode a arte ser neutra? Arte engajada (Bertolt Brecht), propaganda estética (nazismo/stalinismo), arte feminista, arte decolonial — debates sobre autonomia da arte versus responsabilidade social e política do artista.</div><div class="card-tags"><span class="tag tag-coral">Engajamento · Poder · Identidade</span></div></div>
+        <div class="content-card"><div class="card-title">Democratização e Mercado de Arte</div><div class="card-text">NFTs vendidos por milhões vs. arte de rua gratuita — quem define o valor de uma obra? O mercado de arte como sistema de poder e especulação financeira. Arte para museus de elite ou arte para todos?</div><div class="card-tags"><span class="tag tag-gold">Mercado · NFT · Acesso</span><span class="tag tag-teal">Valor · Poder</span></div></div>
+      </div>
+    </div>
+
+    <!-- FUNDAMENTOS -->
+    <div class="page" id="page-fundamentos">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Fundamentos Visuais</span></div>
+        <h2 class="page-title">Fundamentos da Arte</h2>
+        <p class="page-desc">Os elementos essenciais da linguagem visual — ferramentas que todo artista e leitor de imagens precisa dominar.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'fundamentos',0)">Elementos Visuais</button>
+        <button class="content-tab" onclick="switchTab(this,'fundamentos',1)">Composição</button>
+        <button class="content-tab" onclick="switchTab(this,'fundamentos',2)">Teoria das Cores</button>
+      </div>
+      <div class="tab-panel active" id="fundamentos-0">
+        <div class="content-card"><div class="card-title">〰️ Linha</div><div class="card-text">Elemento mais fundamental — define contornos, cria movimento, sugere direção. Linhas horizontais (calma), verticais (força), diagonais (dinamismo), curvas (suavidade). Base do desenho e de toda linguagem visual.</div></div>
+        <div class="content-card"><div class="card-title">⬛ Forma e Volume</div><div class="card-text">Forma é bidimensional (círculo, quadrado, triângulo). Volume é tridimensional (esfera, cubo, pirâmide). Na pintura, o volume é sugerido por luz e sombra — técnica do chiaroscuro e modelagem tonal.</div></div>
+        <div class="content-card"><div class="card-title">🎨 Cor</div><div class="card-text">Três propriedades: matiz (qual cor), saturação (intensidade) e valor/luminosidade (claro/escuro). Cores primárias (RYB), secundárias e terciárias. Temperatura: quentes (vermelho, amarelo) e frias (azul, verde).</div></div>
+        <div class="content-card"><div class="card-title">🪨 Textura</div><div class="card-text">Qualidade tátil real (textura física) ou simulada visualmente (textura visual). Superfícies lisas, rugosas, granuladas, metálicas. Na pintura, a espessura da tinta cria textura — o impasto expressivo de Van Gogh.</div></div>
+        <div class="content-card"><div class="card-title">📦 Espaço</div><div class="card-text">Espaço positivo (objetos) e negativo (vazio ao redor). Profundidade sugerida por sobreposição, perspectiva linear, perspectiva aérea, variação de tamanho e posição no plano pictórico.</div></div>
+      </div>
+      <div class="tab-panel" id="fundamentos-1">
+        <div class="content-card"><div class="card-title">⚖️ Equilíbrio</div><div class="card-text">Simétrico (elementos iguais em ambos os lados — estabilidade formal) ou assimétrico (equilíbrio visual por peso, cor e textura sem simetria geométrica — mais dinâmico, preferido na arte moderna).</div></div>
+        <div class="content-card"><div class="card-title">📐 Regra dos Terços</div><div class="card-text">Divida a imagem em 9 partes iguais (3×3). Os 4 pontos de intersecção são pontos de maior tensão visual — posicione o sujeito principal ali para composições mais dinâmicas e naturais que a centralização simples.</div></div>
+        <div class="content-card"><div class="card-title">🎵 Ritmo e Repetição</div><div class="card-text">Repetição de elementos (formas, cores, linhas) cria ritmo visual. Pode ser regular (padrão, ornamento) ou irregular (jazz visual). Warhol usou repetição serial como crítica à cultura de consumo de massa.</div></div>
+        <div class="content-card"><div class="card-title">◑ Contraste</div><div class="card-text">Oposição de elementos: claro/escuro, quente/frio, grande/pequeno, liso/rugoso. O contraste cria foco, hierarquia visual e tensão dramática. Sem contraste, tudo se torna monotonia e indiferença visual.</div></div>
+      </div>
+      <div class="tab-panel" id="fundamentos-2">
+        <div class="content-card"><div class="card-title">🌈 Círculo Cromático</div><div class="card-text">Cores complementares ficam opostas no círculo (vermelho×verde, azul×laranja, amarelo×violeta) — criam contraste máximo quando justapostas. Cores análogas ficam adjacentes — criam harmonia e unidade visual.</div></div>
+        <div class="content-card"><div class="card-title">🧠 Psicologia das Cores</div><div class="card-text">Vermelho: paixão, urgência, perigo. Azul: calma, confiança, tristeza. Amarelo: alegria, atenção. Verde: natureza, equilíbrio. Preto: elegância, luto. Branco: pureza, vazio. Associações variam por cultura.</div></div>
+        <div class="content-card"><div class="card-title">🌡️ Temperatura de Cor</div><div class="card-text">Cores quentes (vermelho, laranja, amarelo) avançam no plano — parecem mais próximas ao observador. Cores frias (azul, verde, violeta) recuam — criam profundidade. Monet usou esse princípio nas Ninféias.</div></div>
+        <div class="content-card"><div class="card-title">🎭 A Cor na Arte</div><div class="card-text">Impressionistas: cor como luz. Fauves (Matisse): cor como emoção pura. Mondrian: primárias + preto e branco. Rothko: cor como campo espiritual imersivo. A cor sempre carrega sentido além do puramente visual.</div></div>
+      </div>
+    </div>
+
+    <!-- TECNOLOGIA -->
+    <div class="page" id="page-tecnologia">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Arte & Tecnologia</span></div>
+        <h2 class="page-title">Arte & Tecnologia</h2>
+        <p class="page-desc">Novas mídias, inteligência artificial e ambientes digitais que estão redefinindo o que é ser artista no século XXI.</p>
+      </div>
+      <div class="content-tabs">
+        <button class="content-tab active" onclick="switchTab(this,'tecnologia',0)">Novas Mídias</button>
+        <button class="content-tab" onclick="switchTab(this,'tecnologia',1)">Arte e IA</button>
+        <button class="content-tab" onclick="switchTab(this,'tecnologia',2)">NFT e Mercado</button>
+      </div>
+      <div class="tab-panel active" id="tecnologia-0">
+        <div class="content-card"><div class="card-title">🌐 Net Art (1990s)</div><div class="card-text">Arte criada para e na internet. Jodi.org desconstrói interfaces digitais. Olia Lialina cria narrativa em hipertexto ("My Boyfriend Came Back from the War", 1996). Casey Reas e Ben Fry lançam Processing — código como pincel.</div><div class="card-tags"><span class="tag tag-teal">Internet · Interatividade</span></div></div>
+        <div class="content-card"><div class="card-title">🥽 Realidade Virtual e Aumentada</div><div class="card-text">Exposições em VR (Louvre Virtual), esculturas em RA sobrepostas ao espaço real, experiências imersivas (Google Arts & Culture). A arte sai do frame — envolve o espectador em 360 graus.</div><div class="card-tags"><span class="tag tag-violet">VR · AR · Imersão</span></div></div>
+        <div class="content-card"><div class="card-title">🌊 Arte Generativa</div><div class="card-text">Algoritmos que geram obras únicas: Processing, p5.js, TouchDesigner. Casey Reas (cofundador do Processing) e Vera Molnár (pioneira dos anos 1960) mostram que o código é um pincel legítimo.</div><div class="card-tags"><span class="tag tag-gold">Algoritmo · Código · Acaso</span></div></div>
+        <div class="content-card"><div class="card-title">💡 Projection Mapping</div><div class="card-text">Projeção de imagens sobre superfícies irregulares (fachadas, esculturas) criando ilusão e narrativa visual dinâmica. TeamLab transforma museus inteiros em florestas digitais interativas imersivas.</div><div class="card-tags"><span class="tag tag-coral">Espaço · Luz · Projeção</span></div></div>
+      </div>
+      <div class="tab-panel" id="tecnologia-1">
+        <div class="content-card"><div class="card-title">🧠 GANs — Redes Adversariais Generativas</div><div class="card-text">Dois algoritmos competem: um gera imagens, outro avalia. Resultado: retratos realistas inexistentes. "Portrait of Edmond de Belamy" (2018) foi criado com GAN e vendido por US$432.500 na Christie's.</div><div class="card-tags"><span class="tag tag-violet">GAN · Deepfake · Geração</span></div></div>
+        <div class="content-card"><div class="card-title">✏️ Modelos de Difusão</div><div class="card-text">Midjourney, DALL-E e Stable Diffusion: texto → imagem em segundos. Democratiza a criação visual — mas levanta questões éticas: artistas são substituíveis? Treinar IA com obras sem consentimento é legal?</div><div class="card-tags"><span class="tag tag-gold">Prompt · Geração · Autoria</span></div></div>
+        <div class="content-card"><div class="card-title">🎨 Artistas que Trabalham com IA</div><div class="card-text">Refik Anadol: visualizações de dados como instalações monumentais. Holly Herndon: música gerada por IA treinada na própria voz. Sougwen Chung: robôs co-criam pinturas ao vivo com a artista.</div><div class="card-tags"><span class="tag tag-teal">Co-criação · Humano + Máquina</span></div></div>
+      </div>
+      <div class="tab-panel" id="tecnologia-2">
+        <div class="content-card"><div class="card-title">🔗 O que é um NFT?</div><div class="card-text">Non-Fungible Token: certificado digital de autenticidade e propriedade em blockchain. Permite ao artista digital vender obra única e receber royalties automáticos em revendas futuras — sem intermediários tradicionais.</div><div class="card-tags"><span class="tag tag-violet">Blockchain · Autenticidade · Propriedade</span></div></div>
+        <div class="content-card"><div class="card-title">💰 Beeple e o Boom dos NFTs (2021)</div><div class="card-text">Mike Winkelmann (Beeple) vende "Everydays: The First 5000 Days" na Christie's por US$69,3 milhões. Inaugura o mercado de arte digital NFT e coloca artistas digitais no mesmo patamar econômico de pintores históricos.</div><div class="card-tags"><span class="tag tag-gold">2021 · Christie's · US$69M</span></div></div>
+        <div class="content-card"><div class="card-title">⚡ Críticas e Sustentabilidade</div><div class="card-text">Transações em Ethereum consumiam energia equivalente a um país. Arte NFT como especulação financeira vs. democratização do mercado de arte. O mercado colapsou em 2022–23 — o debate sobre valor e sustentabilidade continua.</div><div class="card-tags"><span class="tag tag-coral">Meio ambiente · Especulação · Acesso</span></div></div>
+      </div>
+    </div>
+
+    <!-- CONTEMPORÂNEA -->
+    <div class="page" id="page-contemporanea">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Contemporaneidade</span></div>
+        <h2 class="page-title">Arte e Contemporaneidade</h2>
+        <p class="page-desc">Arte como campo de disputas políticas, identitárias e ambientais — o que os artistas de hoje estão dizendo ao mundo.</p>
+      </div>
+      <div class="tab-panel active">
+        <div class="content-card"><div class="card-title">♀️ Arte Feminista</div><div class="card-text">Judy Chicago ("The Dinner Party", 1974–79), Cindy Sherman, Kara Walker e Adriana Varejão romperam o silêncio da história da arte sobre a experiência feminina — e interseccionalizaram o debate com raça e classe.</div><div class="card-tags"><span class="tag tag-coral">Gênero · Corpo · Representação</span></div></div>
+        <div class="content-card"><div class="card-title">🌍 Arte Decolonial</div><div class="card-text">Questiona a narrativa centrada na Europa como padrão universal. Artistas indígenas (Jaider Esbell), afro-brasileiros e latino-americanos reivindicam lugar no cânone — e propõem outros modos de ver, criar e valorar a arte.</div><div class="card-tags"><span class="tag tag-gold">Decolonialidade · Cânone · Identidade</span></div></div>
+        <div class="content-card"><div class="card-title">🌿 Arte e Meio Ambiente</div><div class="card-text">Christo embrulha ilhas e edifícios. Agnes Denes planta trigo em Manhattan. Nle Osemekhian cria arquitetura com lixo. A arte como alarme diante da crise climática — e como proposta de uma outra relação com o natural.</div><div class="card-tags"><span class="tag tag-teal">Ecologia · Natureza · Ativismo</span></div></div>
+        <div class="content-card"><div class="card-title">🏙️ Arte de Rua Global</div><div class="card-text">Banksy anonimiza a autoria e politiza o espaço público. JR cola rostos de anônimos em favelas e museus. Os Gêmeos reinventam o muralismo brasileiro. O grafite sai da marginalidade e entra em leilões milionários.</div><div class="card-tags"><span class="tag tag-violet">Rua · Público · Político</span></div></div>
+        <div class="content-card"><div class="card-title">🏛️ Bienais e o Circuito Global</div><div class="card-text">Bienal de Veneza (1895), Bienal de São Paulo (1951), Documenta de Kassel e Art Basel definem o que é "arte do presente". Artistas do Sul Global ganham visibilidade crescente — e questionam os critérios de seleção e curadoria.</div><div class="card-tags"><span class="tag tag-gold">Mercado · Curadoria · Global</span></div></div>
+        <div class="content-card"><div class="card-title">🧠 Arte e Saúde Mental</div><div class="card-text">Louise Bourgeois processou traumas em esculturas gigantes de aranha. Yayoi Kusama transformou sua agorafobia em campos de bolinhas. Arteterapia usa a criação como processo terapêutico e de autoconhecimento.</div><div class="card-tags"><span class="tag tag-teal">Terapia · Trauma · Cura · Autoconhecimento</span></div></div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="page" id="page-quiz">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Quiz Interativo</span></div>
+        <h2 class="page-title">Quiz de Arte</h2>
+        <p class="page-desc">10 perguntas sobre história, movimentos e filosofia da arte — com explicação detalhada em cada resposta.</p>
+      </div>
+      <div class="tab-panel active">
+        <div class="quiz-wrap" id="quiz-area">
+          <div style="text-align:center; padding: 40px 0;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🎯</div>
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Pronto para o desafio?</div>
+            <div style="font-size: 14px; color: var(--muted); margin-bottom: 28px;">10 perguntas · múltipla escolha · feedback imediato</div>
+            <button class="btn btn-gold" onclick="startQuiz()">Iniciar Quiz →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSSÁRIO -->
+    <div class="page" id="page-glossario">
+      <div class="page-header">
+        <div class="page-breadcrumb">Início → <span>Glossário</span></div>
+        <h2 class="page-title">Glossário de Arte</h2>
+        <p class="page-desc">Termos essenciais para a leitura e compreensão da linguagem artística — do sfumato ao ready-made.</p>
+      </div>
+      <div class="tab-panel active">
+        <div class="glossary-list" id="glossary-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────────────────
+const MOVEMENTS = [
+  {period:'Séc. XV–XVI',name:'Renascimento',years:'1400–1600',color:'#3ecfb2',desc:'Retorno à Antiguidade Clássica. Humanismo, perspectiva linear (Brunelleschi), proporção e naturalismo. O artista como gênio criador individual — não mais artesão anônimo.',tags:['Humanismo','Perspectiva','Itália','Leonardo · Michelangelo · Rafael']},
+  {period:'Séc. XVII',name:'Barroco',years:'1600–1750',color:'#d4a843',desc:'Emoção, movimento, teatralidade e contraste radical de luz. Contra-Reforma Católica financia arte que persuade e deslumbra os fiéis. Dramaticidade psicológica e sensorial máxima.',tags:['Chiaroscuro','Drama','Europa','Caravaggio · Rembrandt · Bernini']},
+  {period:'Séc. XVIII',name:'Neoclassicismo',years:'1750–1850',color:'#8b6fff',desc:'Redescoberta de Pompeia e Herculano revive o ideal greco-romano. Racionalidade iluminista, linhas claras, temas histórico-morais. Arte como instrumento cívico e pedagógico.',tags:['Razão','Antiguidade','Iluminismo','David · Canova']},
+  {period:'Séc. XIX',name:'Romantismo',years:'1800–1850',color:'#ff6b6b',desc:'Reação ao racionalismo: emoção, natureza selvagem, sublime e individualismo heroico. O artista como visionário sensível. A razão não basta — o coração tem suas razões.',tags:['Emoção','Natureza','Sublime','Friedrich · Delacroix · Turner']},
+  {period:'Séc. XIX',name:'Realismo',years:'1848–1900',color:'#52d68a',desc:'Arte como documento social e político. Courbet retrata camponeses e operários rejeitando o belo ideal. Honestidade brutal sobre a condição humana — a arte como espelho da realidade.',tags:['Social','Cotidiano','Courbet · Millet · Daumier']},
+  {period:'Séc. XIX',name:'Impressionismo',years:'1874–1886',color:'#3ecfb2',desc:'Luz, cor e momento fugaz ao ar livre. Pinceladas visíveis dissolvem a forma. A 1ª Exposição Impressionista (1874) é ridicularizada pela crítica — e muda a arte para sempre.',tags:['Luz','Cor','Plein air','Monet · Renoir · Degas']},
+  {period:'Séc. XIX–XX',name:'Pós-Impressionismo',years:'1886–1910',color:'#d4a843',desc:'Cada artista radicaliza à sua maneira: Van Gogh (emoção nas pinceladas), Cézanne (geometria da forma), Gauguin (primitivismo e cor simbólica). Base de toda a arte moderna.',tags:['Expressão','Geometria','Van Gogh · Cézanne · Gauguin']},
+  {period:'Séc. XX',name:'Cubismo',years:'1907–1920',color:'#8b6fff',desc:'Picasso e Braque fragmentam a forma em múltiplos planos geométricos simultâneos. Influenciados pela arte africana e por Cézanne — fim definitivo da perspectiva renascentista única.',tags:['Fragmentação','Múltiplos pontos','Picasso · Braque']},
+  {period:'Séc. XX',name:'Surrealismo',years:'1924–1945',color:'#ff6b6b',desc:'Freud e o inconsciente como matéria-prima artística. Imagens oníricas em contextos impossíveis. André Breton lança o Manifesto Surrealista. A lógica do sonho governa o conteúdo.',tags:['Inconsciente','Sonho','Dalí · Magritte · Frida Kahlo']},
+  {period:'Séc. XX',name:'Expressionismo Abstrato',years:'1945–1965',color:'#52d68a',desc:'Nova York assume a liderança mundial da arte. Pollock (action painting), Rothko (campos de cor), De Kooning: o gesto e a cor como expressão direta da psique do artista.',tags:['Gesto','Cor','Nova York','Pollock · Rothko']},
+  {period:'Séc. XX',name:'Pop Art',years:'1955–1970',color:'#3ecfb2',desc:'Arte e cultura de massa: Warhol com sopa Campbell e Marilyn Monroe, Lichtenstein com histórias em quadrinhos. Ironia e crítica à sociedade de consumo com suas próprias ferramentas.',tags:['Cultura de massa','Consumo','Warhol · Lichtenstein']},
+  {period:'Séc. XX–XXI',name:'Arte Conceitual',years:'1960–hoje',color:'#d4a843',desc:'A ideia ou conceito é mais importante que o objeto final. Duchamp foi precursor: "A Fonte" (urinol, 1917) — qualquer objeto pode ser arte se o artista assim declarar e o contexto acolher.',tags:['Ideia > objeto','Duchamp','Kosuth · LeWitt · Yoko Ono']},
+];
+
+const QUIZ_DATA = [
+  {q:'Qual obra de Tarsila do Amaral inspirou o Manifesto Antropófago de Oswald de Andrade?',opts:['O Mamoeiro','Operários','Abaporu','A Negra'],c:2,exp:'"Abaporu" (1928) significa "homem que come gente" em Tupi. Tarsila presenteou Oswald com a tela no aniversário dele — ao ver a obra, Oswald imediatamente escreveu o Manifesto Antropófago.'},
+  {q:'O sfumato é uma técnica associada a qual artista do Renascimento?',opts:['Michelangelo','Rafael Sanzio','Leonardo da Vinci','Sandro Botticelli'],c:2,exp:'Sfumato (do italiano "esfumaçado"): transições imperceptíveis entre luz e sombra, sem contornos definidos. Desenvolvida por Leonardo — é a técnica responsável pelo sorriso enigmático da Mona Lisa.'},
+  {q:'Qual filósofo distingue o "belo" do "sublime" em sua obra estética?',opts:['Platão','Aristóteles','Immanuel Kant','Walter Benjamin'],c:2,exp:'Kant, na "Crítica da Faculdade do Juízo" (1790), distingue o belo (harmonia, forma limitada) do sublime (imensidão ou poder que supera nossa capacidade de apreensão — como uma tempestade ou uma montanha).'},
+  {q:'A Missão Artística Francesa (1816) introduziu qual estilo no Brasil?',opts:['Barroco','Modernismo','Neoclassicismo','Impressionismo'],c:2,exp:'Dom João VI convidou artistas franceses (Debret, Taunay, Grandjean de Montigny) para fundar a Academia de Belas Artes e introduzir o Neoclassicismo como linguagem oficial do Império Brasileiro.'},
+  {q:'"Guernica" (1937) de Picasso é uma crítica a qual evento histórico?',opts:['Primeira Guerra Mundial','Bombardeio nazista da cidade de Guernica','Revolução Francesa','Guerra Fria'],c:1,exp:'"Guernica" retrata o bombardeio nazista da cidade basca de Guernica durante a Guerra Civil Espanhola (26 de abril de 1937). Picasso usou o Cubismo para fragmentar os corpos como a bomba fragmentou a cidade.'},
+  {q:'Qual artista brasileiro é considerado o maior representante do Barroco colonial?',opts:['Victor Meirelles','Cândido Portinari','Aleijadinho','Di Cavalcanti'],c:2,exp:'Antônio Francisco Lisboa, o Aleijadinho (1738–1814), é o maior escultor barroco das Américas. Criou os 12 Profetas de Congonhas e a Igreja de São Francisco de Assis em Ouro Preto (UNESCO).'},
+  {q:'O Impressionismo surgiu como movimento reconhecido em qual ano?',opts:['1848','1863','1874','1905'],c:2,exp:'Em 1874, Monet, Renoir, Degas e outros realizaram a 1ª Exposição Impressionista em Paris, num estúdio do fotógrafo Nadar. O nome "Impressionismo" veio de uma crítica irônica à obra "Impressão — Sol Nascente" de Monet.'},
+  {q:'Qual conceito Walter Benjamin usa para o que se perde na reprodução técnica da obra de arte?',opts:['Simulacro','Aura','Catarse','Sublime'],c:1,exp:'Para Benjamin, a "aura" é a qualidade única de uma obra original — sua presença no tempo e espaço, sua história. A fotografia e o cinema destroem a aura ao tornar a obra reproduzível e disponível em massa.'},
+  {q:'Hélio Oiticica é associado a qual movimento artístico brasileiro?',opts:['Modernismo de 22','Arte Colonial','Neoconcretismo','Academicismo'],c:2,exp:'Hélio Oiticica foi figura central do Neoconcretismo carioca. Seus "Parangolés" (capas, tendas, estandartes) propõem arte participativa onde o espectador veste e anima a obra com seu próprio corpo.'},
+  {q:'Quais são as três propriedades fundamentais da cor?',opts:['Sombra, reflexo e refração','Matiz, saturação e valor/luminosidade','Primária, secundária e terciária','Quente, fria e neutra'],c:1,exp:'As três propriedades: matiz (qual cor — vermelho, azul…), saturação (intensidade/pureza — vivo ou apagado) e valor ou luminosidade (claro ou escuro). Juntas, definem completamente qualquer cor perceptível.'},
+];
+
+const GLOSSARY = [
+  {t:'Aura',d:'Conceito de Walter Benjamin: qualidade única e intransferível de uma obra de arte original — sua presença singular no espaço e no tempo, sua história e autenticidade. Destruída pela reprodução técnica.'},
+  {t:'Catarse',d:'De Aristóteles (Poética): a tragédia provoca piedade e temor nos espectadores, resultando em purificação emocional coletiva. Arte como experiência terapêutica através da identificação com a dor alheia.'},
+  {t:'Chiaroscuro',d:'Do italiano: chiaro (claro) + scuro (escuro). Técnica de contraste extremo entre luz e sombra para criar volume e drama. Desenvolvida por Leonardo e radicalizada por Caravaggio no Tenebrismo.'},
+  {t:'Cubismo',d:'Movimento criado por Picasso e Braque (1907) que fragmenta objetos em múltiplos planos geométricos vistos simultaneamente — fim da perspectiva renascentista única. Influenciado pela arte africana.'},
+  {t:'Estética',d:'Ramo da filosofia que estuda a natureza do belo e da experiência sensorial. Cunhado por Baumgarten (1750) e sistematizado por Kant na "Crítica da Faculdade do Juízo" (1790).'},
+  {t:'Impasto',d:'Técnica de aplicação espessa de tinta — criando relevo físico na superfície. Marca de Van Gogh: em "A Noite Estrelada" é possível sentir o relevo das pinceladas — textura tátil além da visual.'},
+  {t:'Instalação',d:'Obra que ocupa e transforma um espaço tridimensional — o espectador entra na obra. Criada especificamente para um lugar (site-specific) ou transportável. Eliasson, Kusama, Oiticica são referências.'},
+  {t:'Mimese',d:'Do grego: imitação. Para Platão, arte é cópia de cópia — afasta da verdade. Para Aristóteles, mimese é positiva — produz catarse e conhecimento. Debate fundador da filosofia da arte.'},
+  {t:'Neoconcretismo',d:'Movimento brasileiro (1959) liderado por Lygia Clark e Hélio Oiticica. A obra não é objeto geométrico inerte — é "ser vivo" que só existe com a participação corporal ativa do espectador.'},
+  {t:'Performance',d:'Arte em que o corpo do artista é o suporte da obra. Temporária e irrepetível — existe apenas no momento de sua realização. Não é teatro: o artista não interpreta um personagem, é a própria obra.'},
+  {t:'Perspectiva linear',d:'Sistema matemático (Brunelleschi, Florença, c.1415) para representar o espaço 3D num plano 2D. Linhas paralelas convergem para um ponto de fuga no horizonte. Invenção do Renascimento.'},
+  {t:'Ready-made',d:'Marcel Duchamp (1913–17): objeto manufaturado comum elevado à condição de arte pela declaração do artista. "Fonte" (urinol, 1917) — questiona: o que faz algo ser arte? A habilidade ou o contexto?'},
+  {t:'Sfumato',d:'Do italiano "fumar". Técnica de Leonardo da Vinci: transições imperceptíveis entre luz e sombra — sem contornos definidos. Cria profundidade atmosférica e o enigmático sorriso da Mona Lisa.'},
+  {t:'Sublime',d:'Experiência estética diante do vasto, poderoso ou aterrorizante. Kant distingue sublime matemático (imensidão) do dinâmico (poder). Sentimento ambíguo de terror e grandeza — a razão triunfa sobre o medo.'},
+  {t:'Ukiyo-e',d:'Gravura japonesa (séc. XVII–XIX) que retrata o "mundo flutuante" dos prazeres urbanos. Xilogravura com múltiplas matrizes. "A Grande Onda de Kanagawa" de Hokusai é o ícone. Influenciou o Impressionismo.'},
+  {t:'Vanguarda',d:'Do francês avant-garde (tropa de frente). Grupos artísticos que rompem com as convenções vigentes: Cubismo, Futurismo, Dadaísmo, Surrealismo. Quem marcha à frente do próprio tempo.'},
+];
+
+// ─── Navigation ───────────────────────────────────────────────
+let visitedPages = new Set(['home']);
+
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+  visitedPages.add(id);
+  updateProgress();
+}
+
+function goPageByName(id) {
+  goPage(id, document.querySelector(`.nav-item[data-page="${id}"]`));
+}
+
+function updateProgress() {
+  const total = 10;
+  const pct = Math.round((visitedPages.size / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function switchTab(btn, prefix, idx) {
+  const page = btn.closest('.page');
+  page.querySelectorAll('.content-tab').forEach(t => t.classList.remove('active'));
+  page.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = document.getElementById(prefix + '-' + idx);
+  if (panel) panel.classList.add('active');
+}
+
+// ─── Movements ────────────────────────────────────────────────
+function buildMovements() {
+  const grid = document.getElementById('mvt-grid');
+  const detail = document.getElementById('mvt-detail');
+  grid.innerHTML = MOVEMENTS.map((m, i) => `
+    <div class="mvt-card" onclick="showMvt(${i})">
+      <div class="mvt-accent" style="background:${m.color}"></div>
+      <div class="mvt-period">${m.period}</div>
+      <div class="mvt-name">${m.name}</div>
+      <div class="mvt-years">${m.years}</div>
+    </div>`).join('');
+}
+
+let lastMvt = -1;
+function showMvt(i) {
+  const m = MOVEMENTS[i];
+  const detail = document.getElementById('mvt-detail');
+  const cards = document.querySelectorAll('.mvt-card');
+  if (lastMvt === i) {
+    detail.classList.remove('show');
+    cards[i].classList.remove('active');
+    lastMvt = -1;
+    return;
+  }
+  cards.forEach(c => c.classList.remove('active'));
+  cards[i].classList.add('active');
+  lastMvt = i;
+  document.getElementById('mvt-det-title').textContent = m.name + ' — ' + m.years;
+  document.getElementById('mvt-det-desc').textContent = m.desc;
+  document.getElementById('mvt-det-tags').innerHTML = m.tags.map(t => `<span class="tag tag-gold">${t}</span>`).join('');
+  detail.classList.add('show');
+  detail.style.borderTop = `3px solid ${m.color}`;
+}
+
+// ─── Glossary ─────────────────────────────────────────────────
+function buildGlossary() {
+  const list = document.getElementById('glossary-list');
+  list.innerHTML = [...GLOSSARY].sort((a, b) => a.t.localeCompare(b.t)).map(g => `
+    <div class="glossary-item">
+      <div class="glossary-term">${g.t}</div>
+      <div class="glossary-def">${g.d}</div>
+    </div>`).join('');
+}
+
+// ─── Quiz ─────────────────────────────────────────────────────
+let qIdx = 0, qScore = 0, qAnswered = false;
+
+function startQuiz() {
+  qIdx = 0; qScore = 0; qAnswered = false;
+  visitedPages.add('quiz');
+  updateProgress();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const area = document.getElementById('quiz-area');
+  if (qIdx >= QUIZ_DATA.length) { renderResult(); return; }
+  const q = QUIZ_DATA[qIdx];
+  const pct = (qIdx / QUIZ_DATA.length) * 100;
+  const letters = ['A','B','C','D'];
+  area.innerHTML = `
+    <div class="quiz-wrap">
+      <div class="quiz-header">
+        <span class="quiz-count">Pergunta ${qIdx+1}/${QUIZ_DATA.length}</span>
+        <div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+        <span class="quiz-score-badge">✦ ${qScore} pts</span>
+      </div>
+      <div class="quiz-question-box">
+        <div class="quiz-q-num">PERGUNTA ${qIdx+1}</div>
+        <div class="quiz-q-text">${q.q}</div>
+      </div>
+      <div class="quiz-options">
+        ${q.opts.map((o, i) => `
+          <button class="quiz-opt" onclick="answerQuiz(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            ${o}
+          </button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="q-feedback"></div>
+      <div id="q-next" style="display:none; margin-top:4px">
+        <button class="btn btn-gold" onclick="nextQuestion()">
+          ${qIdx + 1 < QUIZ_DATA.length ? 'Próxima pergunta →' : 'Ver resultado →'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function answerQuiz(i) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = QUIZ_DATA[qIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, idx) => {
+    o.disabled = true;
+    if (idx === q.c) o.classList.add('correct');
+    else if (idx === i && i !== q.c) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('q-feedback');
+  const ok = i === q.c;
+  if (ok) qScore += 100;
+  fb.textContent = (ok ? '✓ Correto! ' : '✗ Incorreto. ') + q.exp;
+  fb.className = 'quiz-feedback show ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('q-next').style.display = 'block';
+}
+
+function nextQuestion() { qIdx++; qAnswered = false; renderQuestion(); }
+
+function renderResult() {
+  const area = document.getElementById('quiz-area');
+  const pct = Math.round((qScore / (QUIZ_DATA.length * 100)) * 100);
+  const medal = pct >= 80 ? '🏆' : pct >= 60 ? '🥈' : pct >= 40 ? '🥉' : '🎨';
+  const msg = pct >= 80 ? 'Excelente! Você tem olho e mente de crítico de arte.' : pct >= 60 ? 'Muito bom! Continue explorando os módulos.' : 'Continue estudando — a arte recompensa a dedicação!';
+  area.innerHTML = `
+    <div class="result-screen">
+      <div class="result-medal">${medal}</div>
+      <div class="result-score">${qScore}</div>
+      <div class="result-sub">${pct}% de acertos</div>
+      <p class="result-msg">${msg}</p>
+      <div class="result-actions">
+        <button class="btn btn-gold" onclick="startQuiz()">Tentar novamente</button>
+        <button class="btn" onclick="goPageByName('home')">← Início</button>
+      </div>
+    </div>`;
+}
+
+// ─── Init ─────────────────────────────────────────────────────
+buildMovements();
+buildGlossary();
+</script>
+</body>
+</html>
